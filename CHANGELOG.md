@@ -2,6 +2,18 @@
 
 All notable changes to this module are recorded here.
 
+## 5.0.0
+
+### Changed
+- Requires azurerm `>= 5.0.0, < 6.0.0`. The module's major version now follows azurerm's, as the
+  other Libre DevOps modules' do, so there are no 2.x to 4.x releases.
+- `minimal_tls_version` takes only `Tls12`, as azurerm 5 no longer accepts `Tls` or `Tls11`. The
+  `local_authentication_disabled` and `managed_hsm_key_id` arguments azurerm 5 removed were never
+  exposed: the module has always used `local_authentication_enabled` and `key_vault_key_id`.
+- The examples register `Microsoft.DocumentDB` (and the complete example `Microsoft.Authorization`),
+  since azurerm 5 registers no resource providers by default, and call the rg and role-assignment
+  modules at `~> 5.0`.
+
 ## 1.0.2
 
 ### Fixed

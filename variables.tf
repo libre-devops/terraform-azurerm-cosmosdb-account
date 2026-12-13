@@ -148,8 +148,8 @@ variable "cosmosdb_accounts" {
   }
 
   validation {
-    condition     = alltrue([for a in values(var.cosmosdb_accounts) : contains(["Tls", "Tls11", "Tls12"], a.minimal_tls_version)])
-    error_message = "minimal_tls_version must be Tls, Tls11 or Tls12 (Tls12 is the default and the only one Microsoft recommends)."
+    condition     = alltrue([for a in values(var.cosmosdb_accounts) : contains(["Tls12"], a.minimal_tls_version)])
+    error_message = "minimal_tls_version must be Tls12: azurerm 5 no longer accepts Tls or Tls11."
   }
 
   validation {

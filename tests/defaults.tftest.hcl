@@ -297,3 +297,16 @@ run "rejects_a_continuous_backup_with_periodic_settings" {
 
   expect_failures = [var.cosmosdb_accounts]
 }
+
+# azurerm 5 no longer accepts Tls or Tls11, so the module rejects them before the provider does.
+run "rejects_tls_versions_azurerm_5_removed" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = { minimal_tls_version = "Tls11" }
+    }
+  }
+
+  expect_failures = [var.cosmosdb_accounts]
+}

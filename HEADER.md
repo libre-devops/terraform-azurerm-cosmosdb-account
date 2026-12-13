@@ -53,7 +53,7 @@ endpoints through `private-endpoint`, logs through `diagnostic-settings`, and or
 ```hcl
 module "cosmosdb" {
   source  = "libre-devops/cosmosdb-account/azurerm"
-  version = "~> 1.0"
+  version = "~> 5.0"
 
   resource_group_id = module.rg.ids["rg-ldo-uks-dev-001"]
   location          = "uksouth"

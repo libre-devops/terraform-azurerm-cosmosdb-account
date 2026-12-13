@@ -23,7 +23,7 @@ module "tags" {
 
 module "rg" {
   source  = "libre-devops/rg/azurerm"
-  version = "~> 4.0"
+  version = "~> 5.0"
 
   resource_groups = [{ name = local.rg_name, location = local.location, tags = module.tags.tags }]
 }
@@ -91,7 +91,7 @@ module "cosmosdb" {
 # Cosmos DB Operator manages the accounts without reaching their data or keys.
 module "role_assignments" {
   source  = "libre-devops/role-assignment/azurerm"
-  version = "~> 4.1"
+  version = "~> 5.0"
 
   role_assignments = {
     deployer_operator = {
