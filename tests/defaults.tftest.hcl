@@ -310,3 +310,100 @@ run "rejects_tls_versions_azurerm_5_removed" {
 
   expect_failures = [var.cosmosdb_accounts]
 }
+
+# Every account gets a system-assigned identity unless the caller says otherwise.
+run "identity_defaults_to_system_assigned" {
+  command = plan
+
+  assert {
+    condition     = one(azurerm_cosmosdb_account.this["cosmos-ldo-uks-tst-01"].identity).type == "SystemAssigned"
+    error_message = "An account without identity should get a system-assigned identity."
+  }
+}
+
+run "identity_none_omits_the_identity_block" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = { identity = { type = "None" } }
+    }
+  }
+
+  assert {
+    condition     = length(azurerm_cosmosdb_account.this["cosmos-ldo-uks-tst-01"].identity) == 0
+    error_message = "identity = { type = \"None\" } should omit the identity block."
+  }
+}
+
+run "user_assigned_identity_passes_through" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = {
+        identity = { type = "UserAssigned", identity_ids = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ldo-uks-tst-001"] }
+      }
+    }
+  }
+
+  assert {
+    condition     = one(azurerm_cosmosdb_account.this["cosmos-ldo-uks-tst-01"].identity).type == "UserAssigned" && length(one(azurerm_cosmosdb_account.this["cosmos-ldo-uks-tst-01"].identity).identity_ids) == 1
+    error_message = "A caller's UserAssigned identity should reach the account unchanged."
+  }
+}
+
+# On apply (mocked), an account with the default identity has a principal id and one with None has none.
+run "identity_principal_ids_follow_the_identity" {
+  command = apply
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = {}
+      "cosmos-ldo-uks-tst-02" = { identity = { type = "None" } }
+    }
+  }
+
+  assert {
+    condition     = output.identity_principal_ids["cosmos-ldo-uks-tst-01"] != null && output.identity_principal_ids["cosmos-ldo-uks-tst-02"] == null
+    error_message = "identity_principal_ids should carry the system-assigned principal id, and null for an account with identity type None."
+  }
+}
+
+run "rejects_an_unknown_identity_type" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = { identity = { type = "Systemassigned" } }
+    }
+  }
+
+  expect_failures = [var.cosmosdb_accounts]
+}
+
+run "rejects_user_assigned_identity_without_identity_ids" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = { identity = { type = "UserAssigned" } }
+    }
+  }
+
+  expect_failures = [var.cosmosdb_accounts]
+}
+
+run "rejects_identity_ids_with_identity_type_system_assigned" {
+  command = plan
+
+  variables {
+    cosmosdb_accounts = {
+      "cosmos-ldo-uks-tst-01" = {
+        identity = { type = "SystemAssigned", identity_ids = ["/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ldo-uks-tst-001/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-ldo-uks-tst-001"] }
+      }
+    }
+  }
+
+  expect_failures = [var.cosmosdb_accounts]
+}

@@ -18,7 +18,7 @@ output "endpoints" {
 }
 
 output "identity_principal_ids" {
-  description = "Map of account name to its identity principal id (only accounts with an identity)."
+  description = "Map of account name to the principal id of its system-assigned identity (null where it has none: identity None or UserAssigned only)."
   value       = { for k, a in azurerm_cosmosdb_account.this : k => try(a.identity[0].principal_id, null) }
 }
 

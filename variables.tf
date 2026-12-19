@@ -23,6 +23,10 @@ variable "cosmosdb_accounts" {
                               roles (role_definition_key), at scope_path below the account
       sql_role_definitions / sql_role_assignments   the same for a NoSQL account
     Table roles are made through azapi (azurerm has no resource for them).
+
+    Identity: each account gets a system-assigned identity unless identity is set.
+    identity = { type = "None" } leaves an account with no identity; UserAssigned or
+    "SystemAssigned, UserAssigned" take identity_ids.
   EOT
   type = map(object({
     kind         = optional(string, "GlobalDocumentDB")
@@ -74,9 +78,10 @@ variable "cosmosdb_accounts" {
     mongo_server_version             = optional(string)
     total_throughput_limit           = optional(number)
 
+    # Identity. Unset means SystemAssigned; type "None" means no identity.
     identity = optional(object({
       type         = string
-      identity_ids = optional(set(string))
+      identity_ids = optional(list(string))
     }))
     default_identity_type = optional(string)
     key_vault_key_id      = optional(string)
@@ -202,6 +207,23 @@ variable "cosmosdb_accounts" {
       )
     ]))
     error_message = "role_definition_name must be Cosmos DB Built-in Data Reader or Cosmos DB Built-in Data Contributor, and role_definition_key must name one of the account's custom role definitions."
+  }
+
+  validation {
+    condition = alltrue([
+      for a in values(var.cosmosdb_accounts) :
+      a.identity == null || contains(["None", "SystemAssigned", "UserAssigned", "SystemAssigned, UserAssigned"], try(a.identity.type, ""))
+    ])
+    error_message = "identity.type must be None, SystemAssigned, UserAssigned or \"SystemAssigned, UserAssigned\" (leave identity unset for SystemAssigned)."
+  }
+
+  validation {
+    condition = alltrue([
+      for a in values(var.cosmosdb_accounts) : a.identity == null ? true : (
+        strcontains(try(a.identity.type, ""), "UserAssigned") ? length(coalesce(try(a.identity.identity_ids, null), [])) > 0 : length(coalesce(try(a.identity.identity_ids, null), [])) == 0
+      )
+    ])
+    error_message = "identity_ids is required for a UserAssigned identity type and not allowed for None or SystemAssigned."
   }
 }
 

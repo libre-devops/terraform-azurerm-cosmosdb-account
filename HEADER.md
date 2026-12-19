@@ -31,7 +31,12 @@ customer managed keys, analytical store, CORS, and point in time restore into a 
 Secure by default: **key based (local) authentication off**, so Entra ID is the only way to the
 data and every access names its principal; account key metadata writes off; **TLS 1.2**; **public
 network access off**; **continuous backup on the 7 day tier**, which has no backup storage charge;
-free tier off. The resource group is passed by id.
+free tier off; a **system-assigned managed identity**. The resource group is passed by id.
+
+**Identity** is system-assigned unless `identity` is set. Set `identity` to use user-assigned
+identities (`UserAssigned` or `"SystemAssigned, UserAssigned"` with `identity_ids`), or
+`identity = { type = "None" }` for no identity. The `identity_principal_ids` output gives each
+account's system-assigned principal id, for role assignments made elsewhere.
 
 The accounts' **data plane roles** live here too, because they are child resources of the account
 that `azurerm_role_assignment` cannot make: `table_role_definitions` and `table_role_assignments`
@@ -73,10 +78,30 @@ module "cosmosdb" {
 }
 ```
 
+## Upgrading from 5.0.x to 5.1.0
+
+**System-assigned identity.** Every account now gets a system-assigned managed identity unless
+`identity` is set. An existing account that had no identity gets an in-place update that adds one
+on the next apply; nothing is replaced. To keep an account without one, set
+`identity = { type = "None" }` on it:
+
+```hcl
+cosmosdb_accounts = {
+  "cosmos-ldo-uks-prd-001" = {
+    identity = { type = "None" }
+  }
+}
+```
+
+An account that already sets `identity` plans as it did on 5.0.x. 5.1.0 also checks at plan time
+what the provider or Azure refused at apply: `identity.type` must be `None`, `SystemAssigned`,
+`UserAssigned` or `"SystemAssigned, UserAssigned"`, and `identity_ids` is required for a
+`UserAssigned` type and not allowed for the others.
+
 ## Examples
 
 - [`examples/minimal`](./examples/minimal) - a serverless API for Table account with the secure defaults.
-- [`examples/complete`](./examples/complete) - a Table account with network rules, an identity and custom and built-in data roles, and a two region NoSQL account with 30 day continuous backup, with Cosmos DB Operator chained through the role-assignment module.
+- [`examples/complete`](./examples/complete) - a Table account with network rules and custom and built-in data roles, and a two region NoSQL account with 30 day continuous backup, with Cosmos DB Operator chained through the role-assignment module.
 
 ## Developing
 

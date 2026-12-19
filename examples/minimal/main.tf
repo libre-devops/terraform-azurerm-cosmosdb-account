@@ -22,7 +22,8 @@ module "rg" {
 }
 
 # Minimal call: a serverless API for Table account with the secure defaults (Entra ID only data
-# access, TLS 1.2, no public network access, continuous backup on the free 7 day tier).
+# access, TLS 1.2, no public network access, continuous backup on the free 7 day tier, and a
+# system-assigned identity).
 module "cosmosdb" {
   source = "../../"
 

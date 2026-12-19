@@ -14,7 +14,7 @@
 
 # Complete example
 
-A serverless API for Table account (one allowed address range, a system assigned identity, a
+A serverless API for Table account (one allowed address range, the default system-assigned identity, a
 custom read only data role, and the deployer holding the built-in contributor role) and a two
 region NoSQL account (continuous backup on the 30 day tier, automatic failover, the deployer
 holding the built-in reader role on one database), with Cosmos DB Operator chained through the
@@ -58,8 +58,9 @@ module "rg" {
 }
 
 # Complete call:
-#   - a serverless API for Table account, reachable from one address range, with a system assigned
-#     identity, a custom read only data role and the deployer holding the built-in contributor role;
+#   - a serverless API for Table account, reachable from one address range, with the default
+#     system-assigned identity, a custom read only data role and the deployer holding the built-in
+#     contributor role;
 #   - a provisioned NoSQL account in two regions with continuous backup on the 30 day tier and
 #     automatic failover, the deployer holding the built-in reader role on one database.
 module "cosmosdb" {
@@ -74,7 +75,6 @@ module "cosmosdb" {
       capabilities                  = ["EnableTable", "EnableServerless"]
       public_network_access_enabled = true
       ip_range_filter               = [local.allowed_cidr]
-      identity                      = { type = "SystemAssigned" }
 
       table_role_definitions = {
         # readMetadata is needed by every SDK client; executeQuery lets it list as well as read.

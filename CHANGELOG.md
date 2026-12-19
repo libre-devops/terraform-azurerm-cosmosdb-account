@@ -2,6 +2,21 @@
 
 All notable changes to this module are recorded here.
 
+## 5.1.0
+
+### Changed
+- Each account gets a system-assigned managed identity unless `identity` is set.
+  `identity = { type = "None" }` keeps an account without one. An existing account without an
+  identity gets an in-place update adding one on the next apply (see "Upgrading from 5.0.x to
+  5.1.0" in the README).
+- `identity.identity_ids` is a list of strings, as in the other Libre DevOps modules; a set still
+  converts.
+
+### Added
+- Plan-time checks for `identity.type` (`None`, `SystemAssigned`, `UserAssigned` or
+  `"SystemAssigned, UserAssigned"`) and for `identity_ids` (required for a `UserAssigned` type, not
+  allowed for the others).
+
 ## 5.0.0
 
 ### Changed

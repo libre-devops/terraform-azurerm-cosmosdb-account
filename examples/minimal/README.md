@@ -15,9 +15,10 @@
 # Minimal example
 
 A serverless API for Table account with the module's secure defaults: Entra ID only data
-access, TLS 1.2, no public network access and continuous backup on the free 7 day tier. The
-environment comes from the Terraform workspace (`terraform.workspace`), not a variable. Run it with
-`just e2e minimal`, which applies the stack then always destroys it.
+access, TLS 1.2, no public network access, continuous backup on the free 7 day tier and a
+system-assigned identity. The environment comes from the Terraform workspace
+(`terraform.workspace`), not a variable. Run it with `just e2e minimal`, which applies the stack
+then always destroys it.
 
 [![Terraform Registry](https://img.shields.io/badge/registry-libre--devops-7B42BC?logo=terraform&logoColor=white)](https://registry.terraform.io/namespaces/libre-devops)
 
@@ -49,7 +50,8 @@ module "rg" {
 }
 
 # Minimal call: a serverless API for Table account with the secure defaults (Entra ID only data
-# access, TLS 1.2, no public network access, continuous backup on the free 7 day tier).
+# access, TLS 1.2, no public network access, continuous backup on the free 7 day tier, and a
+# system-assigned identity).
 module "cosmosdb" {
   source = "../../"
 

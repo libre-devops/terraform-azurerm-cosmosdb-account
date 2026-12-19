@@ -1,9 +1,9 @@
 # Cosmos DB accounts keyed by name, with the full azurerm_cosmosdb_account surface and secure
 # defaults: Entra ID only data access (local authentication and key metadata writes off), TLS 1.2,
-# public network access off, and continuous backup on the free 7 day tier. The resource group is
-# passed by id and parsed. The accounts' own data plane roles live here too, because they are child
-# resources of the account that azurerm_role_assignment cannot make: Table roles through azapi
-# (azurerm has no resource for them), NoSQL roles through azurerm.
+# public network access off, continuous backup on the free 7 day tier, and a system-assigned
+# identity. The resource group is passed by id and parsed. The accounts' own data plane roles live
+# here too, because they are child resources of the account that azurerm_role_assignment cannot
+# make: Table roles through azapi (azurerm has no resource for them), NoSQL roles through azurerm.
 resource "azurerm_cosmosdb_account" "this" {
   for_each = var.cosmosdb_accounts
 
@@ -75,7 +75,7 @@ resource "azurerm_cosmosdb_account" "this" {
   }
 
   dynamic "identity" {
-    for_each = each.value.identity != null ? [each.value.identity] : []
+    for_each = local.identities[each.key] == null ? [] : [local.identities[each.key]]
     content {
       type         = identity.value.type
       identity_ids = identity.value.identity_ids

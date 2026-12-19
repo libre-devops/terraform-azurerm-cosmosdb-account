@@ -29,8 +29,9 @@ module "rg" {
 }
 
 # Complete call:
-#   - a serverless API for Table account, reachable from one address range, with a system assigned
-#     identity, a custom read only data role and the deployer holding the built-in contributor role;
+#   - a serverless API for Table account, reachable from one address range, with the default
+#     system-assigned identity, a custom read only data role and the deployer holding the built-in
+#     contributor role;
 #   - a provisioned NoSQL account in two regions with continuous backup on the 30 day tier and
 #     automatic failover, the deployer holding the built-in reader role on one database.
 module "cosmosdb" {
@@ -45,7 +46,6 @@ module "cosmosdb" {
       capabilities                  = ["EnableTable", "EnableServerless"]
       public_network_access_enabled = true
       ip_range_filter               = [local.allowed_cidr]
-      identity                      = { type = "SystemAssigned" }
 
       table_role_definitions = {
         # readMetadata is needed by every SDK client; executeQuery lets it list as well as read.
