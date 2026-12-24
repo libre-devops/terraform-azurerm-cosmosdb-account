@@ -103,6 +103,26 @@ what the provider or Azure refused at apply: `identity.type` must be `None`, `Sy
 - [`examples/minimal`](./examples/minimal) - a serverless API for Table account with the secure defaults.
 - [`examples/complete`](./examples/complete) - a Table account with network rules and custom and built-in data roles, and a two region NoSQL account with 30 day continuous backup, with Cosmos DB Operator chained through the role-assignment module.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `account_keys_off` | `azurerm_cosmosdb_account` | Set `local_authentication_enabled` to false, so that an account key does not open the data and only Microsoft Entra ID does. Ignore this if the clients of the account cannot sign in with Entra ID. |
+| `key_metadata_writes_off` | `azurerm_cosmosdb_account` | Set `access_key_metadata_writes_enabled` to false, so that an account key cannot create or change databases, containers or throughput, and those changes need an Azure role. Ignore this if an application creates its own containers with the key. |
+| `public_access_narrowed` | `azurerm_cosmosdb_account` | Set `public_network_access_enabled` to false, so that the account does not answer every address on the internet. If it has to stay public, list addresses in `ip_range_filter`, or give `virtual_network_rule` blocks with `is_virtual_network_filter_enabled` set to true. |
+| `continuous_backup_on` | `azurerm_cosmosdb_account` | Set type to Continuous in backup, so that you can restore the data yourself to any moment in the backup window. An account cannot go back to Periodic without being replaced. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
@@ -112,10 +132,10 @@ just with `brew install just`, or `uv tool add rust-just` then `uv run just <rec
 
 Run `just` to list recipes: `just update-ldo-pwsh` (install or force-update LibreDevOpsHelpers from
 PSGallery), `just validate`, `just scan` (Trivy only), `just pwsh-analyze` (PSScriptAnalyzer only),
-`just plan`, `just apply`, `just destroy`, `just e2e`, `just test`, and `just docs` (the
-plan/apply/destroy recipes mirror the action, including the storage firewall dance; `just e2e`
-applies an example then always destroys it, defaulting to `minimal`, so nothing is left running).
-Releasing is also `just`:
+`just plan`, `just apply`, `just destroy`, `just e2e`, `just test`, `just policy` (the Terraform
+policies and their tests; needs tfpolicy), and `just docs` (the plan/apply/destroy recipes mirror
+the action, including the storage firewall dance; `just e2e` applies an example then always
+destroys it, defaulting to `minimal`, so nothing is left running). Releasing is also `just`:
 `just increment-release [patch|minor|major]` bumps, tags, and publishes a GitHub release, and the
 Terraform Registry picks up the tag.
 

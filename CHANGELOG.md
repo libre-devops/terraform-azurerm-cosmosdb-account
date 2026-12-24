@@ -2,6 +2,12 @@
 
 All notable changes to this module are recorded here.
 
+## 5.2.0
+
+### Added
+- Terraform policies for the module's secure defaults, in `policies/`, with their tests. They run in an HCP
+  Terraform or Terraform Enterprise policy set and only warn. The module itself is unchanged.
+
 ## 5.1.0
 
 ### Changed
