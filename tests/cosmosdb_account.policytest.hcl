@@ -115,6 +115,21 @@ resource "azurerm_cosmosdb_account" "ip_ranges_cover_everybody" {
   }
 }
 
+# 0.0.0.0 stands for every Azure datacentre, so other customers get in as well.
+resource "azurerm_cosmosdb_account" "all_of_azure_listed" {
+  expect_failure = true
+  attrs = {
+    local_authentication_enabled       = false
+    access_key_metadata_writes_enabled = false
+    public_network_access_enabled      = true
+    ip_range_filter                    = ["203.0.113.0/24", "0.0.0.0"]
+    is_virtual_network_filter_enabled  = false
+    virtual_network_rule               = []
+    backup                             = [{ type = "Continuous" }]
+    capabilities                       = []
+  }
+}
+
 # Rules do nothing while the filter is off.
 resource "azurerm_cosmosdb_account" "subnets_with_the_filter_off" {
   expect_failure = true
